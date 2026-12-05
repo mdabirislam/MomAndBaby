@@ -16,6 +16,46 @@ void main() {
       );
     });
 
+    test(
+      'effective LMP preserves original LMP when no EDD override exists',
+      () {
+        final lmp = DateTime(2026, 1, 10, 15, 30);
+        expect(PregnancyCalculator.effectiveLmp(lmp), DateTime(2026, 1, 10));
+      },
+    );
+
+    test('clinician-adjusted EDD shifts effective LMP by the same amount', () {
+      final originalLmp = DateTime(2026, 1, 10);
+      final originalEdd = PregnancyCalculator.calculateEDD(originalLmp);
+      final adjustedEdd = originalEdd.add(const Duration(days: 14));
+      final effectiveLmp = PregnancyCalculator.effectiveLmp(
+        originalLmp,
+        eddOverride: adjustedEdd,
+      );
+
+      expect(effectiveLmp, originalLmp.add(const Duration(days: 14)));
+      expect(PregnancyCalculator.calculateEDD(effectiveLmp), adjustedEdd);
+      expect(
+        PregnancyCalculator.calculateGestationalDays(
+          effectiveLmp,
+          asOf: DateTime(2026, 4, 1),
+        ),
+        PregnancyCalculator.calculateGestationalDays(
+              originalLmp,
+              asOf: DateTime(2026, 4, 1),
+            ) -
+            14,
+      );
+    });
+
+    test('normalizes EDD override time before deriving effective LMP', () {
+      final effectiveLmp = PregnancyCalculator.effectiveLmp(
+        DateTime(2026, 1, 10),
+        eddOverride: DateTime(2026, 10, 17, 23, 59),
+      );
+      expect(effectiveLmp, DateTime(2026, 1, 10));
+    });
+
     test('uses calendar dates and ignores time of day', () {
       final lmp = DateTime(2026, 11, 23, 23, 59);
       final asOf = DateTime(2026, 12, 5, 0, 1);

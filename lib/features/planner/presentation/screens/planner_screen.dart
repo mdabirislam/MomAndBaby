@@ -427,11 +427,14 @@ class _PregnancyTimeline extends StatelessWidget {
         ),
       );
     }
-    final lmp = profile!.lmp;
+    final lmp = PregnancyCalculator.effectiveLmp(
+      profile!.lmp,
+      eddOverride: profile!.eddOverride,
+    );
     final days = PregnancyCalculator.calculateGestationalDays(lmp);
     final weeks = (days ~/ 7).clamp(0, 42);
     final day = days < 0 ? 0 : days % 7;
-    final edd = profile!.eddOverride ?? PregnancyCalculator.calculateEDD(lmp);
+    final edd = PregnancyCalculator.calculateEDD(lmp);
     final milestones = [12, 20, 28, 36];
     final next = milestones.firstWhere(
       (week) => week > weeks,

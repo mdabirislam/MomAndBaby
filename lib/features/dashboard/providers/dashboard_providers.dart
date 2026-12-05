@@ -7,7 +7,10 @@ final pregnancyProgressProvider = Provider<Map<String, dynamic>>((ref) {
   final profile = ref.watch(userProfileProvider);
   if (profile == null) return {};
 
-  final lmp = profile.lmp;
+  final lmp = PregnancyCalculator.effectiveLmp(
+    profile.lmp,
+    eddOverride: profile.eddOverride,
+  );
   final today = DateTime.now();
   final age = PregnancyCalculator.getWeeksAndDays(lmp, asOf: today);
   return {

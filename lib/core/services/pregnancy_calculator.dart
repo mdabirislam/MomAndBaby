@@ -2,6 +2,25 @@ class PregnancyCalculator {
   static const int totalPregnancyDays = 280;
   static const int totalGuideWeeks = 40;
 
+  /// Returns the LMP-equivalent date used for gestational-age calculations.
+  ///
+  /// When a clinician-adjusted EDD is stored, gestational age must be
+  /// calculated from that date consistently across the app. The original LMP
+  /// remains unchanged in the profile; this only derives an effective date
+  /// using the standard 280-day pregnancy convention.
+  static DateTime effectiveLmp(DateTime lmp, {DateTime? eddOverride}) {
+    if (eddOverride == null) {
+      return DateTime(lmp.year, lmp.month, lmp.day);
+    }
+
+    final adjustedEdd = DateTime(
+      eddOverride.year,
+      eddOverride.month,
+      eddOverride.day,
+    );
+    return adjustedEdd.subtract(const Duration(days: totalPregnancyDays));
+  }
+
   /// Calculates the expected delivery date (EDD) based on LMP.
   static DateTime calculateEDD(DateTime lmp) {
     return DateTime(
