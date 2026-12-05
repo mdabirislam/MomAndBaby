@@ -1,22 +1,21 @@
-Mom & Baby — Hive Data Safety compile fix
+Mom & Baby — Hive widget-test setup fix
 
-This is a corrective patch for the Hive Data Safety patch.
+Purpose:
+The widget test mounted MomAndBabyApp without initializing Hive. The
+UserProfileNotifier therefore logged that profileBox was not open. This patch
+initializes a temporary Hive directory and opens only the profileBox required
+by the app-launch widget test.
 
 Changed file:
-  lib/core/database/hive_service.dart
+- test/widget_test.dart
 
-Why:
-Dart inferred the heterogeneous adapter list as List<Object>, so adapter.typeId
-and Hive.registerAdapter(adapter) did not type-check. This patch registers each
-adapter through a generic helper with an explicit model type. No Hive box names,
-model fields, typeIds, stored data, or migrations are changed.
+The test uses a temporary directory and closes Hive/deletes that temporary
+folder after the test. It does not touch the app's real device data, production
+Hive files, Hive model schema, type IDs, or stored user data.
 
 Apply:
-1. Keep your current project and local data.
-2. Extract this ZIP into the project root and overwrite the file.
-3. Run:
-   dart format lib/core/database/hive_service.dart
-   flutter analyze
-   flutter test
-
-Do not uninstall the app or clear application data.
+Extract this ZIP into the project root and overwrite test/widget_test.dart.
+Then run:
+  dart format test/widget_test.dart
+  flutter analyze
+  flutter test
