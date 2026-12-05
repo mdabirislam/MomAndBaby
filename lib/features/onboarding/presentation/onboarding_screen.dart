@@ -51,11 +51,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         name: _nameController.text,
         lmp: _selectedLmp!,
       );
-      await ref.read(userProfileProvider.notifier).saveProfile(profile);
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const DashboardScreen()),
-        );
+      try {
+        await ref.read(userProfileProvider.notifier).saveProfile(profile);
+        if (mounted) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          );
+        }
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'),
+            ),
+          );
+        }
       }
     } else if (_selectedLmp == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,6 +78,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final profileNotifier = ref.watch(userProfileProvider.notifier);
+    final profileLoadFailed = profileNotifier.loadFailed;
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.pinkGradient),
@@ -152,11 +165,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ),
                         ),
+                        if (profileLoadFailed) ...[
+                          const Text(
+                            'আগের সংরক্ষিত তথ্য পড়া যায়নি। তথ্য নিরাপদ রাখতে নতুন তথ্য সংরক্ষণ সাময়িকভাবে বন্ধ রাখা হয়েছে।',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.red),
+                          ),
+                          TextButton.icon(
+                            onPressed: () {
+                              profileNotifier.retryLoad();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('আবার চেষ্টা করুন'),
+                          ),
+                        ],
                         const SizedBox(height: 40),
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: _submit,
+                            onPressed: profileLoadFailed ? null : _submit,
                             child: const Text('শুরু করুন'),
                           ),
                         ),
