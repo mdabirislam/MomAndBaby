@@ -51,8 +51,11 @@ class DashboardScreen extends ConsumerWidget {
               nearest == null || time.isBefore(nearest) ? time : nearest,
         );
     final progress = ref.watch(pregnancyProgressProvider);
-    final rawWeek = progress['week'] as int? ?? 1;
-    final week = rawWeek.clamp(1, 40).toInt();
+    final rawGuideWeek = progress['week'] as int? ?? 1;
+    final guideWeek = rawGuideWeek.clamp(1, 40).toInt();
+    final completedWeeks = (progress['weeks'] as int? ?? 0)
+        .clamp(0, 40)
+        .toInt();
     final day = (progress['day'] as int? ?? 0).clamp(0, 6).toInt();
     final percentage = ((progress['progress'] as num?)?.toDouble() ?? 0)
         .clamp(0.0, 1.0)
@@ -110,12 +113,12 @@ class DashboardScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             _PregnancyHero(
-              week: week,
+              week: completedWeeks,
               day: day,
               progress: percentage,
               remainingDays: remainingDays,
               dueDate: dueDate,
-              onTap: () => _open(context, WeeklyGuideScreen(week: week)),
+              onTap: () => _open(context, WeeklyGuideScreen(week: guideWeek)),
             ),
             const SizedBox(height: 24),
             const _SectionHeading(
@@ -178,8 +181,8 @@ class DashboardScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 22),
             _WeeklyGuideCard(
-              week: week,
-              onTap: () => _open(context, WeeklyGuideScreen(week: week)),
+              week: guideWeek,
+              onTap: () => _open(context, WeeklyGuideScreen(week: guideWeek)),
             ),
             const SizedBox(height: 20),
             const _SectionHeading(
@@ -319,7 +322,7 @@ class _PregnancyHero extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'এই সপ্তাহের ${day + 1}তম দিন',
+            'গর্ভকাল: $week সপ্তাহ $day দিন',
             style: const TextStyle(
               color: Color(0xFF633E58),
               fontWeight: FontWeight.w600,

@@ -8,10 +8,15 @@ final pregnancyProgressProvider = Provider<Map<String, dynamic>>((ref) {
   if (profile == null) return {};
 
   final lmp = profile.lmp;
+  final today = DateTime.now();
+  final age = PregnancyCalculator.getWeeksAndDays(lmp, asOf: today);
   return {
-    'week': PregnancyCalculator.currentWeek(lmp),
-    'day': PregnancyCalculator.currentDayInWeek(lmp),
-    'progress': PregnancyCalculator.progressPercentage(lmp),
-    'remainingDays': PregnancyCalculator.remainingDays(lmp),
+    // 'week' is the numbered week used to select the 1–40 week guide.
+    'week': PregnancyCalculator.currentGuideWeek(lmp, asOf: today),
+    // 'weeks' and 'day' are completed gestational weeks + remaining days.
+    'weeks': age['weeks']!,
+    'day': age['days']!,
+    'progress': PregnancyCalculator.progressPercentage(lmp, asOf: today),
+    'remainingDays': PregnancyCalculator.remainingDays(lmp, asOf: today),
   };
 });

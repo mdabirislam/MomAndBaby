@@ -80,7 +80,9 @@ class _BabyTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(pregnancyProgressProvider);
-    final week = (progress['week'] ?? 1).clamp(1, 40).toInt();
+    final guideWeek = (progress['week'] ?? 1).clamp(1, 40).toInt();
+    final completedWeeks = (progress['weeks'] ?? 0).clamp(0, 40).toInt();
+    final day = (progress['day'] ?? 0).clamp(0, 6).toInt();
     return Scaffold(
       appBar: AppBar(title: const Text('আমার শিশু')),
       body: ListView(
@@ -89,10 +91,12 @@ class _BabyTab extends ConsumerWidget {
           _SectionCard(
             icon: Icons.child_care,
             title: 'এই সপ্তাহে শিশুর বৃদ্ধি',
-            subtitle: 'বর্তমান গর্ভকাল: $week সপ্তাহ',
+            subtitle: 'বর্তমান গর্ভকাল: $completedWeeks সপ্তাহ $day দিন',
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => WeeklyGuideScreen(week: week)),
+              MaterialPageRoute(
+                builder: (_) => WeeklyGuideScreen(week: guideWeek),
+              ),
             ),
           ),
           const SizedBox(height: 12),
