@@ -5,11 +5,36 @@ import 'package:flutter/services.dart';
 import '../domain/pregnancy_week.dart';
 
 class WeeklyGuideRepository {
-  Future<List<PregnancyWeek>> loadAllWeeks() async {
+  Future<List<PregnancyWeek>>? _cachedLoad;
+
+  /// Loads and validates the bundled guide once per repository instance.
+  /// Concurrent callers share the same Future; a failed load can be retried.
+  Future<List<PregnancyWeek>> loadAllWeeks() {
+    final cached = _cachedLoad;
+    if (cached != null) return cached;
+
+    late final Future<List<PregnancyWeek>> pending;
+    pending = _loadAndValidate().catchError((
+      Object error,
+      StackTrace stackTrace,
+    ) {
+      if (identical(_cachedLoad, pending)) _cachedLoad = null;
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+    _cachedLoad = pending;
+    return pending;
+  }
+
+  Future<List<PregnancyWeek>> _loadAndValidate() async {
     final response = await rootBundle.loadString(
       'assets/data/pregnancy_weeks.json',
     );
-    final decoded = json.decode(response);
+    // Some editors/exporters save JSON with a UTF-8 BOM. Remove it before
+    // decoding so the bundled asset remains portable across toolchains.
+    final normalizedResponse = response.startsWith('\uFEFF')
+        ? response.substring(1)
+        : response;
+    final decoded = json.decode(normalizedResponse);
 
     if (decoded is! List) {
       throw const FormatException('Pregnancy week data must be a JSON list.');
@@ -30,7 +55,7 @@ class WeeklyGuideRepository {
       );
     }
 
-    return weeks;
+    return List<PregnancyWeek>.unmodifiable(weeks);
   }
 
   Future<PregnancyWeek?> getWeek(int week) async {

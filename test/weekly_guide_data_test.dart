@@ -16,6 +16,22 @@ void main() {
       );
     });
 
+    test(
+      'reuses one cached load for repeated and concurrent requests',
+      () async {
+        final repository = WeeklyGuideRepository();
+
+        final firstLoad = repository.loadAllWeeks();
+        final secondLoad = repository.loadAllWeeks();
+
+        expect(identical(firstLoad, secondLoad), isTrue);
+
+        final weeks = await firstLoad;
+        expect(identical(repository.loadAllWeeks(), firstLoad), isTrue);
+        expect(await repository.getWeek(1), same(weeks.first));
+      },
+    );
+
     test('each week has the core educational sections', () async {
       final weeks = await WeeklyGuideRepository().loadAllWeeks();
 

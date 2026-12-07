@@ -75,3 +75,8 @@ assets/
 2. Run `dart run build_runner build --delete-conflicting-outputs`
 3. Run `flutter run`
 
+
+## Weekly Guide Asset Loading
+- `WeeklyGuideRepository` caches its in-flight and completed `Future<List<PregnancyWeek>>`; concurrent week requests share one JSON read/parse/validation pass. A failed load clears the cache so a later request can retry. The returned list is unmodifiable. The parser strips a leading UTF-8 BOM because `pregnancy_weeks.json` currently contains one.
+- `weeklyGuideRepositoryProvider` is a Riverpod `Provider`, so the repository instance (and its cache) is shared by the app's provider container. `weeklyGuideProvider` remains a family provider for individual week lookups.
+- Flutter's declared asset bundle currently includes only `assets/data/`, which exists and contains the FAQ and 40-week JSON. `assets/animations/` and `assets/images/` were declared but do not exist; `assets/icons/` contains duplicate logo copies and has no code references. These unused/missing directories are no longer bundled. Keep launcher icon source `assets/icon/logo.png` referenced by `flutter_launcher_icons`; it does not need to be in the runtime asset bundle unless app code loads it. Add new runtime asset directories to `pubspec.yaml` only when real files are added.

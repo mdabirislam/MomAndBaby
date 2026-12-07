@@ -62,7 +62,4 @@ flutter:
 
   assets:
     - assets/data/
-    - assets/animations/
-    - assets/images/
-    - assets/icons/
 

@@ -36,8 +36,15 @@
 - CLI commands (`flutter`, `dart`) time out in the current automated environment shell integration, but manually executing them in a local PowerShell window works fine.
 
 ## Last Completed Task
-- Added symptom logging and connected it to the Care tab; improved water logging UI and safety copy for movement records.
+- Added repository-level caching for the 40-week guide and corrected the runtime asset declarations.
 
 ## Next Task
-- Verify Daily Care on a real Flutter toolchain, then implement the remaining Care history/summary needs.
+- Run formatting, analyzer, and tests locally for the latest cache/asset and preceding maintenance patches. Then resume Daily Care history/summary work.
 
+
+## Latest Maintenance Update — Weekly Guide Cache & Assets
+- [x] Added repository-level Future caching so repeated/concurrent weekly lookups share one JSON load and validation pass. Failed loads clear the cache for retry; returned week list is immutable.
+- [x] Added UTF-8 BOM handling for the current weekly JSON asset.
+- [x] Added a regression test for shared cache reuse and week-object reuse.
+- [x] Removed missing `assets/animations/` and `assets/images/` declarations and stopped bundling unused duplicate `assets/icons/` logos. Kept `assets/data/` and the separate launcher icon source.
+- [ ] Run `dart format`, `flutter analyze`, and `flutter test` locally; Flutter SDK execution is unavailable in this analysis container.
