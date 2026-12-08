@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/pregnancy_week.dart';
+import '../../baby/domain/baby_growth_info.dart';
+import '../../baby/presentation/widgets/baby_growth_illustration.dart';
 import '../providers/weekly_guide_providers.dart';
 
 class WeeklyGuideScreen extends ConsumerStatefulWidget {
@@ -87,10 +89,50 @@ class _WeeklyGuideScreenState extends ConsumerState<WeeklyGuideScreen> {
         ? 'দ্বিতীয় ত্রৈমাসিক'
         : 'তৃতীয় ত্রৈমাসিক';
 
+    final growthInfo = BabyGrowthInfo.forWeek(data.week);
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
         _weekSelector(trimester),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            children: [
+              BabyGrowthIllustration(week: data.week),
+              Text(
+                growthInfo.title,
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                growthInfo.description,
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'প্রতীকী চিত্র — প্রকৃত আকার বা অবস্থানের মাপ নয়',
+                style: TextStyle(color: _muted, fontSize: 10),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 14),
         _section(
           icon: Icons.child_care_rounded,

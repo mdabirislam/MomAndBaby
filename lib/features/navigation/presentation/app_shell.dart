@@ -12,6 +12,8 @@ import '../../diary/presentation/screens/diary_list_screen.dart';
 import '../../emergency/presentation/emergency_screen.dart';
 import '../../medicines/presentation/screens/medicine_list_screen.dart';
 import '../../weekly_guide/presentation/weekly_guide_screen.dart';
+import '../../baby/domain/baby_growth_info.dart';
+import '../../baby/presentation/widgets/baby_growth_illustration.dart';
 import '../../planner/presentation/screens/planner_screen.dart';
 import '../../companion/presentation/screens/our_space_screen.dart';
 import '../../knowledge_assistant/presentation/knowledge_assistant_screen.dart';
@@ -83,31 +85,205 @@ class _BabyTab extends ConsumerWidget {
     final guideWeek = (progress['week'] ?? 1).clamp(1, 40).toInt();
     final completedWeeks = (progress['weeks'] ?? 0).clamp(0, 40).toInt();
     final day = (progress['day'] ?? 0).clamp(0, 6).toInt();
+    final percentage = ((progress['progress'] as num?)?.toDouble() ?? 0)
+        .clamp(0.0, 1.0)
+        .toDouble();
+    final growthInfo = BabyGrowthInfo.forWeek(guideWeek);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার শিশু')),
+      backgroundColor: const Color(0xFFFFF8FA),
+      appBar: AppBar(
+        title: const Text('আমার শিশু'),
+        backgroundColor: const Color(0xFFFFF8FA),
+        surfaceTintColor: Colors.transparent,
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          _SectionCard(
-            icon: Icons.child_care,
-            title: 'এই সপ্তাহে শিশুর বৃদ্ধি',
-            subtitle: 'বর্তমান গর্ভকাল: $completedWeeks সপ্তাহ $day দিন',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => WeeklyGuideScreen(week: guideWeek),
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFFEAF0), Color(0xFFFFF1E8)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'তোমার ছোট্ট সোনামণি',
+                        style: TextStyle(
+                          color: Color(0xFF343044),
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        growthInfo.trimester,
+                        style: const TextStyle(
+                          color: Color(0xFF76566A),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'গর্ভকাল: $completedWeeks সপ্তাহ $day দিন',
+                  style: const TextStyle(
+                    color: Color(0xFF777486),
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                BabyGrowthIllustration(week: guideWeek),
+                Text(
+                  'সপ্তাহ $guideWeek · ${growthInfo.title}',
+                  style: const TextStyle(
+                    color: Color(0xFF343044),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  growthInfo.description,
+                  style: const TextStyle(
+                    color: Color(0xFF625D6D),
+                    fontSize: 13,
+                    height: 1.55,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: LinearProgressIndicator(
+                    value: percentage,
+                    minHeight: 8,
+                    backgroundColor: Colors.white,
+                    color: const Color(0xFFE982A5),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${(percentage * 100).round()}% গর্ভকাল অতিক্রান্ত (আনুমানিক)',
+                  style: const TextStyle(
+                    color: Color(0xFF777486),
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => WeeklyGuideScreen(week: guideWeek),
+                      ),
+                    ),
+                    icon: const Icon(Icons.auto_stories_outlined),
+                    label: const Text('এই সপ্তাহের বিস্তারিত দেখুন'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFB96783),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           const _InfoPanel(
-            title: 'সপ্তাহভিত্তিক গাইড',
-            message: 'শিশুর বৃদ্ধি, মায়ের শারীরিক পরিবর্তন, পুষ্টি ও সতর্কতার তথ্য ধাপে ধাপে এখানে যুক্ত করা হবে। বর্তমানে প্রকল্পে থাকা সপ্তাহগুলোর তথ্যই দেখানো হচ্ছে.',
+            title: 'চিত্রটি সম্পর্কে',
+            message: 'এটি গর্ভাবস্থার ধাপ বোঝানোর জন্য তৈরি প্রতীকী চিত্র। শিশুর প্রকৃত আকার, অবস্থান বা শারীরিক গঠন নির্ণয়ের জন্য এটি ব্যবহার করবেন না। প্রকৃত বৃদ্ধি ব্যক্তি ও গর্ভাবস্থা ভেদে আলাদা হতে পারে।',
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'সপ্তাহভিত্তিক যাত্রা',
+            style: TextStyle(
+              color: Color(0xFF343044),
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _BabyMilestoneTile(
+            title: 'প্রথম ত্রৈমাসিক',
+            weeks: 'সপ্তাহ ১–১৩',
+            description: 'প্রাথমিক গঠন ও অঙ্গ-প্রত্যঙ্গের বিকাশ',
+            icon: Icons.spa_outlined,
+            onTap: () => _open(context, const WeeklyGuideScreen(week: 8)),
+          ),
+          _BabyMilestoneTile(
+            title: 'দ্বিতীয় ত্রৈমাসিক',
+            weeks: 'সপ্তাহ ১৪–২৭',
+            description: 'শরীরের বৃদ্ধি ও নড়াচড়ার বিকাশ',
+            icon: Icons.child_care_outlined,
+            onTap: () => _open(context, const WeeklyGuideScreen(week: 20)),
+          ),
+          _BabyMilestoneTile(
+            title: 'তৃতীয় ত্রৈমাসিক',
+            weeks: 'সপ্তাহ ২৮–৪০',
+            description: 'অঙ্গ-প্রত্যঙ্গের পরিপক্বতা ও জন্মের প্রস্তুতি',
+            icon: Icons.favorite_outline,
+            onTap: () => _open(context, const WeeklyGuideScreen(week: 32)),
           ),
         ],
       ),
     );
   }
+}
+
+class _BabyMilestoneTile extends StatelessWidget {
+  const _BabyMilestoneTile({
+    required this.title,
+    required this.weeks,
+    required this.description,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String weeks;
+  final String description;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 9),
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      leading: CircleAvatar(
+        backgroundColor: const Color(0xFFFFE9EF),
+        child: Icon(icon, color: const Color(0xFF9D5D77)),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text('$weeks · $description'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    ),
+  );
 }
 
 class _CareTab extends ConsumerWidget {
