@@ -62,4 +62,6 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/images/baby/foetus/
+    - assets/images/baby/foetal_development/
 

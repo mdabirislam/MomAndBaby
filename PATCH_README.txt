@@ -1,35 +1,20 @@
-Mom & Baby — Weekly Guide Cache & Asset Configuration Patch
+Mom & Baby — Medical Artist Baby Image Integration Patch
 
-Files included:
-- lib/features/weekly_guide/data/weekly_guide_repository.dart
-- test/weekly_guide_data_test.dart
-- pubspec.yaml
-- DEVELOPMENT_STATUS.md
-- IMPLEMENTATION_NOTES.md
+Apply this patch to the project from MomAndBaby-main (17).zip.
+Extract the patch into the project root and allow it to overwrite the listed files.
 
 Changes:
-1. WeeklyGuideRepository now shares one in-flight/completed Future per repository instance.
-2. Concurrent and repeated week requests reuse the same parsed and validated 40-week dataset.
-3. The loader strips the leading UTF-8 BOM currently present in pregnancy_weeks.json before JSON decoding.
-4. A failed asset load clears the cached Future so a later request can retry.
-5. The returned week list is unmodifiable.
-6. Added a regression test for Future reuse and week-object reuse.
-7. pubspec.yaml now declares only the existing, used runtime asset directory (assets/data/). Missing animations/images directories and an unused duplicate-logo directory are no longer declared as runtime assets. The launcher icon source remains configured separately at assets/icon/logo.png.
-8. Updated project status and implementation notes.
+- Adds a reusable BabyDevelopmentImages widget for the 40 original foetus PNGs and 40 mother-and-baby PNGs.
+- Preserves every original filename exactly, including the -white, fetal/foetal spelling, and week-15 -1 variants.
+- Displays the same numbered illustration as the app's existing LMP-based guide week. It does NOT alter pregnancy calculation or week numbering.
+- Adds an explanatory note for weeks 1–2: under LMP dating, these weeks are generally before embryo formation; the illustrations are shown as developmental context.
+- Replaces the old symbolic illustration in Baby tab and Weekly Guide.
+- Adds asset directories to pubspec.yaml and unit tests for filename mapping.
 
-Apply:
-- Extract this ZIP into the Flutter project root, preserving folder paths and allowing file replacement.
-- Then run in PowerShell:
-    dart format lib/features/weekly_guide/data/weekly_guide_repository.dart test/weekly_guide_data_test.dart
-    flutter pub get
-    flutter analyze
-    flutter test
+After applying:
+1. Run: flutter pub get
+2. Run: dart format lib/features/baby/presentation/widgets/baby_development_images.dart lib/features/navigation/presentation/app_shell.dart lib/features/weekly_guide/presentation/weekly_guide_screen.dart test/features/baby/baby_development_image_assets_test.dart
+3. Run: flutter analyze
+4. Run: flutter test
 
-Verification performed in this environment:
-- Both bundled JSON files parse successfully (UTF-8 BOM handled).
-- pregnancy_weeks.json contains exactly weeks 1 through 40, with no duplicates.
-- Every asset directory still declared in pubspec.yaml exists.
-- No Dart source references the removed runtime asset directories.
-
-Not performed:
-- dart format, flutter analyze, flutter test, APK build, or device run; Flutter/Dart SDK is not available in this analysis container. Please run the commands above locally and share any errors.
+No Hive schema/data, notifications, pregnancy calculator, or existing weekly JSON data is modified.

@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/pregnancy_week.dart';
 import '../../baby/domain/baby_growth_info.dart';
-import '../../baby/presentation/widgets/baby_growth_illustration.dart';
+import '../../baby/presentation/widgets/baby_development_images.dart';
 import '../providers/weekly_guide_providers.dart';
 
 class WeeklyGuideScreen extends ConsumerStatefulWidget {
@@ -104,7 +104,7 @@ class _WeeklyGuideScreenState extends ConsumerState<WeeklyGuideScreen> {
           ),
           child: Column(
             children: [
-              BabyGrowthIllustration(week: data.week),
+              BabyDevelopmentImages(week: data.week),
               Text(
                 growthInfo.title,
                 style: const TextStyle(
@@ -126,7 +126,7 @@ class _WeeklyGuideScreenState extends ConsumerState<WeeklyGuideScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'প্রতীকী চিত্র — প্রকৃত আকার বা অবস্থানের মাপ নয়',
+                'শিক্ষামূলক মেডিকেল ইলাস্ট্রেশন — প্রকৃত আকার বা অবস্থানের মাপ নয়',
                 style: TextStyle(color: _muted, fontSize: 10),
                 textAlign: TextAlign.center,
               ),

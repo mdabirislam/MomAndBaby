@@ -13,7 +13,7 @@ import '../../emergency/presentation/emergency_screen.dart';
 import '../../medicines/presentation/screens/medicine_list_screen.dart';
 import '../../weekly_guide/presentation/weekly_guide_screen.dart';
 import '../../baby/domain/baby_growth_info.dart';
-import '../../baby/presentation/widgets/baby_growth_illustration.dart';
+import '../../baby/presentation/widgets/baby_development_images.dart';
 import '../../planner/presentation/screens/planner_screen.dart';
 import '../../companion/presentation/screens/our_space_screen.dart';
 import '../../knowledge_assistant/presentation/knowledge_assistant_screen.dart';
@@ -154,7 +154,7 @@ class _BabyTab extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                BabyGrowthIllustration(week: guideWeek),
+                BabyDevelopmentImages(week: guideWeek, compact: true),
                 Text(
                   'সপ্তাহ $guideWeek · ${growthInfo.title}',
                   style: const TextStyle(
