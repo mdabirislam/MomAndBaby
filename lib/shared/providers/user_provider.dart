@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/hive_service.dart';
+import '../../core/widgets/pregnancy_home_widget_service.dart';
 import '../../shared/models/user_profile.dart';
 
 final userProfileProvider =
@@ -54,5 +55,6 @@ class UserProfileNotifier extends StateNotifier<UserProfile?> {
 
     // Update in-memory state only after Hive confirms the write succeeded.
     state = profile;
+    await PregnancyHomeWidgetService.syncFromHive();
   }
 }

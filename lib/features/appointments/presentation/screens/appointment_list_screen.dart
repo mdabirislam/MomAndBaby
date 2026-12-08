@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/database/hive_service.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../../core/widgets/pregnancy_home_widget_service.dart';
 import '../../../../shared/models/appointment.dart';
 
 class AppointmentListScreen extends StatefulWidget {
@@ -136,6 +137,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen> {
           notes: _nullable(notes.text),
         );
         await _box.add(item);
+        await PregnancyHomeWidgetService.syncFromHive();
         await NotificationService.instance.requestPermissions();
         await NotificationService.instance.scheduleAppointment(item);
       } else {
@@ -147,6 +149,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen> {
           ..notes = _nullable(notes.text)
           ..isCompleted = false;
         await appointment.save();
+        await PregnancyHomeWidgetService.syncFromHive();
         await NotificationService.instance.scheduleAppointment(appointment);
       }
     }
@@ -161,11 +164,13 @@ class _AppointmentListScreenState extends State<AppointmentListScreen> {
   Future<void> _delete(Appointment appointment) async {
     await NotificationService.instance.cancelAppointment(appointment);
     await appointment.delete();
+    await PregnancyHomeWidgetService.syncFromHive();
   }
 
   Future<void> _toggleCompleted(Appointment appointment, bool value) async {
     appointment.isCompleted = value;
     await appointment.save();
+    await PregnancyHomeWidgetService.syncFromHive();
     if (value) {
       await NotificationService.instance.cancelAppointment(appointment);
     } else {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/database/hive_service.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/widgets/pregnancy_home_widget_service.dart';
 
 void main() {
   runZonedGuarded(
@@ -38,6 +39,7 @@ Future<void> _startApplication() async {
   runApp(const ProviderScope(child: MomAndBabyApp()));
   WidgetsBinding.instance.addPostFrameCallback((_) {
     NotificationService.instance.rescheduleAll();
+    PregnancyHomeWidgetService.syncFromHive();
   });
 }
 
