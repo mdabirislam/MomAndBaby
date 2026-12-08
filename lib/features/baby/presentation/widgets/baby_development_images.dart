@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Loads the original Medical Artist illustrations for the selected
-/// LMP-based guide week. The source filenames are intentionally preserved.
+/// Original Medical Artist image paths. Source filenames are preserved.
 class BabyDevelopmentImageAssets {
   const BabyDevelopmentImageAssets._();
 
@@ -26,7 +25,7 @@ class BabyDevelopmentImageAssets {
   static bool isEarlyDatingWeek(int week) => _safeWeek(week) <= 2;
 }
 
-class BabyDevelopmentImages extends StatelessWidget {
+class BabyDevelopmentImages extends StatefulWidget {
   const BabyDevelopmentImages({
     super.key,
     required this.week,
@@ -37,43 +36,91 @@ class BabyDevelopmentImages extends StatelessWidget {
   final bool compact;
 
   @override
+  State<BabyDevelopmentImages> createState() => _BabyDevelopmentImagesState();
+}
+
+class _BabyDevelopmentImagesState extends State<BabyDevelopmentImages> {
+  bool _showMotherAndBaby = false;
+
+  @override
+  void didUpdateWidget(covariant BabyDevelopmentImages oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.week != widget.week) _showMotherAndBaby = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final safeWeek = week.clamp(1, 40).toInt();
-    final imageHeight = compact ? 142.0 : 184.0;
+    final week = widget.week.clamp(1, 40).toInt();
+    final title = _showMotherAndBaby ? 'মায়ের গর্ভে' : 'শিশুর ছবি';
+    final asset = _showMotherAndBaby
+        ? BabyDevelopmentImageAssets.motherAndBaby(week)
+        : BabyDevelopmentImageAssets.foetus(week);
+    final imageHeight = widget.compact ? 280.0 : 330.0;
+    final heroTag = 'baby-${_showMotherAndBaby ? 'womb' : 'foetus'}-week-$week';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _imageCard(
-                context,
-                title: 'শিশুর বিকাশ',
-                subtitle: 'শুধু শিশুর ছবি',
-                asset: BabyDevelopmentImageAssets.foetus(safeWeek),
-                height: imageHeight,
-                heroTag: 'baby-foetus-week-$safeWeek',
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5EDF1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              _viewChoice('শিশুর ছবি', false),
+              _viewChoice('মায়ের গর্ভে', true),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Material(
+          color: const Color(0xFFFFF8FA),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => _showFullscreen(context, asset, title, heroTag, week),
+            child: Container(
+              height: imageHeight,
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFF0E5EA)),
+              ),
+              child: Hero(
+                tag: heroTag,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Image.asset(
+                    asset,
+                    key: ValueKey(asset),
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stack) =>
+                        const _ImageFallback(),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _imageCard(
-                context,
-                title: 'মায়ের গর্ভে',
-                subtitle: 'মা ও শিশুর ছবি',
-                asset: BabyDevelopmentImageAssets.motherAndBaby(safeWeek),
-                height: imageHeight,
-                heroTag: 'baby-womb-week-$safeWeek',
-              ),
+          ),
+        ),
+        const SizedBox(height: 7),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.zoom_in_rounded, size: 15, color: Color(0xFF8A7180)),
+            SizedBox(width: 4),
+            Text(
+              'ছবিতে চাপ দিয়ে বড় করে দেখুন',
+              style: TextStyle(color: Color(0xFF8A7180), fontSize: 11),
             ),
           ],
         ),
-        if (BabyDevelopmentImageAssets.isEarlyDatingWeek(safeWeek)) ...[
+        if (BabyDevelopmentImageAssets.isEarlyDatingWeek(week)) ...[
           const SizedBox(height: 8),
           const Text(
-            'বিশেষ দ্রষ্টব্য: প্রথম দুই সপ্তাহের ছবি প্রাথমিক নিষেক ও কোষবিভাজনের ধারাবাহিকতা বোঝায়। শেষ মাসিকের প্রথম দিন থেকে গর্ভকাল গণনায় এ সময়ে সাধারণত ভ্রূণ তৈরি হয়নি।',
+            'গর্ভকাল শেষ মাসিকের প্রথম দিন থেকে গণনা করা হয়। প্রথম দুই সপ্তাহে সাধারণত নিষেক হয়নি; ছবিটি কেবল প্রাথমিক বিকাশের ধারাবাহিকতা বোঝাতে ব্যবহৃত।',
             style: TextStyle(
               color: Color(0xFF777486),
               fontSize: 11,
@@ -85,128 +132,97 @@ class BabyDevelopmentImages extends StatelessWidget {
     );
   }
 
-  Widget _imageCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required String asset,
-    required double height,
-    required String heroTag,
-  }) {
-    return Semantics(
-      button: true,
-      label: '$title, সপ্তাহ ${week.clamp(1, 40)}। বড় করে দেখতে চাপ দিন',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => _showImage(context, asset, title, heroTag),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(7, 9, 7, 9),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF8FA),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFF1E6EA)),
-          ),
-          child: Column(
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF343044),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
+  Widget _viewChoice(String label, bool motherAndBaby) {
+    final selected = _showMotherAndBaby == motherAndBaby;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => setState(() => _showMotherAndBaby = motherAndBaby),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            decoration: BoxDecoration(
+              color: selected ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: selected
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x12000000),
+                        blurRadius: 5,
+                        offset: Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: selected
+                    ? const Color(0xFF70465E)
+                    : const Color(0xFF777486),
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF777486), fontSize: 10),
-              ),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: height,
-                width: double.infinity,
-                child: Hero(
-                  tag: heroTag,
-                  child: Image.asset(
-                    asset,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const _ImageFallback(),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.zoom_in_rounded,
-                    size: 13,
-                    color: Color(0xFF8A7180),
-                  ),
-                  SizedBox(width: 3),
-                  Text(
-                    'বড় করে দেখুন',
-                    style: TextStyle(color: Color(0xFF8A7180), fontSize: 10),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  void _showImage(
+  void _showFullscreen(
     BuildContext context,
     String asset,
     String title,
     String heroTag,
+    int week,
   ) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => Dialog.fullscreen(
         backgroundColor: const Color(0xFFFFF8FA),
-        insetPadding: const EdgeInsets.all(16),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+        child: SafeArea(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '$title · সপ্তাহ ${week.clamp(1, 40)}',
-                      style: const TextStyle(
-                        color: Color(0xFF343044),
-                        fontWeight: FontWeight.w800,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '$title · সপ্তাহ $week',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF343044),
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(dialogContext),
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: 'বন্ধ করুন',
-                  ),
-                ],
+                    IconButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close_rounded),
+                      tooltip: 'বন্ধ করুন',
+                    ),
+                  ],
+                ),
               ),
-              Flexible(
-                child: InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 4,
-                  child: Hero(
-                    tag: heroTag,
-                    child: Image.asset(
-                      asset,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const _ImageFallback(),
+              Expanded(
+                child: Center(
+                  child: InteractiveViewer(
+                    minScale: 0.8,
+                    maxScale: 5,
+                    child: Hero(
+                      tag: heroTag,
+                      child: Image.asset(
+                        asset,
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        errorBuilder: (context, error, stack) =>
+                            const _ImageFallback(),
+                      ),
                     ),
                   ),
                 ),
@@ -221,30 +237,24 @@ class BabyDevelopmentImages extends StatelessWidget {
 
 class _ImageFallback extends StatelessWidget {
   const _ImageFallback();
-
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5EDF0),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: const Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.image_not_supported_outlined,
-            color: Color(0xFF9A8790),
-            size: 30,
-          ),
-          SizedBox(height: 6),
-          Text(
-            'ছবিটি পাওয়া যায়নি',
-            style: TextStyle(color: Color(0xFF777486), fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    alignment: Alignment.center,
+    color: const Color(0xFFF5EDF0),
+    child: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.image_not_supported_outlined,
+          color: Color(0xFF9A8790),
+          size: 30,
+        ),
+        SizedBox(height: 6),
+        Text(
+          'ছবিটি পাওয়া যায়নি',
+          style: TextStyle(color: Color(0xFF777486), fontSize: 11),
+        ),
+      ],
+    ),
+  );
 }

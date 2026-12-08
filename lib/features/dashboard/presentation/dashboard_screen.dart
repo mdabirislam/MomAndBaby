@@ -18,6 +18,7 @@ import '../../diary/presentation/screens/diary_list_screen.dart';
 import '../../emergency/presentation/emergency_screen.dart';
 import '../../medicines/presentation/screens/medicine_list_screen.dart';
 import '../../weekly_guide/presentation/weekly_guide_screen.dart';
+import '../../baby/presentation/widgets/baby_development_images.dart';
 import '../providers/dashboard_providers.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -313,10 +314,18 @@ class _PregnancyHero extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              const Icon(
-                Icons.child_friendly_rounded,
-                size: 62,
-                color: Color(0x8851364D),
+              SizedBox(
+                width: 76,
+                height: 76,
+                child: Image.asset(
+                  BabyDevelopmentImageAssets.foetus(week),
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.child_friendly_rounded,
+                    size: 62,
+                    color: Color(0x8851364D),
+                  ),
+                ),
               ),
             ],
           ),
