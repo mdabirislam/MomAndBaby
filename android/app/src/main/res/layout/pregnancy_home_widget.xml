@@ -3,20 +3,20 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_background"
+    android:background="@android:color/transparent"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="5dp"
-    android:paddingTop="3dp"
-    android:paddingEnd="7dp"
-    android:paddingBottom="3dp">
+    android:paddingStart="4dp"
+    android:paddingTop="2dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="2dp">
 
     <ImageView
         android:id="@+id/widget_baby_image"
-        android:layout_width="62dp"
+        android:layout_width="92dp"
         android:layout_height="match_parent"
-        android:contentDescription="গর্ভবতী মায়ের illustration"
-        android:padding="1dp"
+        android:contentDescription="গর্ভবতী মা"
+        android:padding="0dp"
         android:scaleType="fitCenter"
         android:src="@drawable/widget_pregnant_woman" />
 
@@ -24,7 +24,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="5dp"
-        android:layout_weight="1.05"
+        android:layout_weight="1.08"
         android:gravity="center_vertical"
         android:orientation="vertical">
 
@@ -32,41 +32,42 @@
             android:id="@+id/widget_heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
             android:maxLines="1"
             android:text="গর্ভকাল"
             android:textColor="#FF9A4772"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_pregnancy_age"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:text="গর্ভকাল গণনা"
-            android:textColor="#FF63334F"
-            android:textSize="15sp"
+            android:textColor="#FF54243F"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_pregnancy_week"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#FF8D6078"
-            android:textSize="10sp" />
+            android:textColor="#FF75465F"
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <View
+    <TextView
         android:layout_width="1dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="5dp"
-        android:layout_marginEnd="7dp"
-        android:background="#55C77A9D" />
+        android:layout_height="76dp"
+        android:layout_marginStart="7dp"
+        android:layout_marginEnd="8dp"
+        android:background="#559A4772"
+        android:text="" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -82,19 +83,19 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:text="সম্ভাব্য প্রসবের তারিখ"
-            android:textColor="#FF75465F"
-            android:textSize="11sp"
+            android:textColor="#FF54243F"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_appointment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="9dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="#FF9A4772"
-            android:textSize="10sp"
+            android:textColor="#FF75465F"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
