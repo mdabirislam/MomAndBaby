@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -51,7 +50,7 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_pregnancy_week, "")
                 views.setTextViewText(R.id.widget_edd, "")
                 views.setViewVisibility(R.id.widget_appointment, View.GONE)
-                views.setImageViewResource(R.id.widget_baby_image, R.drawable.widget_baby_placeholder)
+                views.setImageViewResource(R.id.widget_baby_image, R.drawable.widget_pregnant_woman)
                 manager.updateAppWidget(widgetId, views)
                 return
             }
@@ -80,7 +79,6 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
             val completedMonths = elapsedDays / 28
             val dayInMonth = elapsedDays % 28
             val monthLabel = if (completedMonths == 0) "১ম মাস" else "${bn(completedMonths)} মাস"
-            val guideWeek = (completedWeeks + 1).coerceIn(1, 40)
 
             views.setTextViewText(
                 R.id.widget_pregnancy_age,
@@ -90,7 +88,7 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
                 R.id.widget_pregnancy_week,
                 "${bn(completedWeeks)} সপ্তাহ ${bn(dayInWeek)} দিন"
             )
-            views.setTextViewText(R.id.widget_heading, "আমাদের ছোট্ট অতিথি")
+            views.setTextViewText(R.id.widget_heading, "গর্ভকাল")
 
             if (eddYear > 0 && eddMonth in 1..12 && eddDay in 1..31) {
                 val dueDate = GregorianCalendar(eddYear, eddMonth - 1, eddDay).time
@@ -122,23 +120,8 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_appointment, View.GONE)
             }
 
-            val suffix = if (guideWeek in 3..20) "-white" else ""
-            val imagePath = "flutter_assets/assets/images/baby/foetus/week-$guideWeek-pregnancy-foetus$suffix.png"
-            try {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                context.assets.open(imagePath).use { stream ->
-                    BitmapFactory.decodeStream(stream, null, bounds)
-                }
-                val options = BitmapFactory.Options().apply {
-                    inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, 256, 256)
-                }
-                val bitmap = context.assets.open(imagePath).use { stream ->
-                    BitmapFactory.decodeStream(stream, null, options)
-                }
-                if (bitmap != null) views.setImageViewBitmap(R.id.widget_baby_image, bitmap)
-            } catch (_: Exception) {
-                views.setImageViewResource(R.id.widget_baby_image, R.drawable.widget_baby_placeholder)
-            }
+            // The widget uses a dedicated lightweight illustration instead of a changing foetus image.
+            views.setImageViewResource(R.id.widget_baby_image, R.drawable.widget_pregnant_woman)
 
             manager.updateAppWidget(widgetId, views)
         }
@@ -147,17 +130,6 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
             return (prefs.all[key] as? Number)?.toInt() ?: 0
         }
 
-        private fun sampleSize(width: Int, height: Int, targetWidth: Int, targetHeight: Int): Int {
-            var sample = 1
-            if (height > targetHeight || width > targetWidth) {
-                val halfHeight = height / 2
-                val halfWidth = width / 2
-                while (halfHeight / sample >= targetHeight && halfWidth / sample >= targetWidth) {
-                    sample *= 2
-                }
-            }
-            return sample.coerceAtLeast(1)
-        }
 
         private fun utcDay(year: Int, month: Int, day: Int): Long {
             val calendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.US)
