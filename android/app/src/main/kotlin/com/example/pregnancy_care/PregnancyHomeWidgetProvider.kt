@@ -64,26 +64,60 @@ class PregnancyHomeWidgetProvider : AppWidgetProvider() {
             val eddMonth = readInt(prefs, "flutter.widget_edd_month")
             val eddDay = readInt(prefs, "flutter.widget_edd_day")
 
-            if (lmpYear <= 0 || lmpMonth !in 1..12 || lmpDay !in 1..31) {
+            // Validate the stored LMP as a real Gregorian calendar date (e.g. reject 31 February).
+            val lmpCalendar = GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.US).apply {
+                isLenient = false
+                clear()
+                set(lmpYear, lmpMonth - 1, lmpDay, 12, 0, 0)
+            }
+            val lmpMillis = try {
+                lmpCalendar.timeInMillis
+            } catch (_: IllegalArgumentException) {
+                0L
+            }
+            if (lmpYear <= 0 || lmpMonth !in 1..12 || lmpDay !in 1..31 || lmpMillis == 0L) {
                 views.setTextViewText(R.id.widget_pregnancy_age, "তথ্য পাওয়া যায়নি")
+                views.setTextViewText(R.id.widget_pregnancy_week, "")
                 views.setViewVisibility(R.id.widget_appointment, View.GONE)
                 manager.updateAppWidget(widgetId, views)
                 return
             }
 
             val today = Calendar.getInstance()
-            val elapsedDays = (utcDay(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1, today.get(Calendar.DAY_OF_MONTH)) -
-                utcDay(lmpYear, lmpMonth, lmpDay)).toInt().coerceAtLeast(0)
+            val todayYear = today.get(Calendar.YEAR)
+            val todayMonth = today.get(Calendar.MONTH) + 1
+            val todayDay = today.get(Calendar.DAY_OF_MONTH)
+            val lmpDayNumber = lmpMillis / MILLIS_PER_DAY
+            val todayDayNumber = utcDay(todayYear, todayMonth, todayDay)
+            val elapsedDays = (todayDayNumber - lmpDayNumber).toInt().coerceAtLeast(0)
             val completedWeeks = elapsedDays / 7
             val dayInWeek = elapsedDays % 7
-            val completedMonths = elapsedDays / 28
-            val dayInMonth = elapsedDays % 28
-            val monthLabel = if (completedMonths == 0) "১ম মাস" else "${bn(completedMonths)} মাস"
 
-            views.setTextViewText(
-                R.id.widget_pregnancy_age,
-                "প্রায় $monthLabel ${bn(dayInMonth)} দিন"
-            )
+            // Completed calendar months, not 28-day approximations. Calendar.add handles
+            // month lengths and Gregorian leap years; every candidate is calculated from
+            // the original LMP so a Jan-31 anchor does not drift after February.
+            var completedMonths = ((todayYear - lmpYear) * 12 + (todayMonth - lmpMonth)).coerceAtLeast(0)
+            fun lmpAnniversary(monthOffset: Int): Long {
+                val anniversary = GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.US).apply {
+                    isLenient = false
+                    clear()
+                    set(lmpYear, lmpMonth - 1, lmpDay, 12, 0, 0)
+                    add(Calendar.MONTH, monthOffset)
+                }
+                return anniversary.timeInMillis / MILLIS_PER_DAY
+            }
+            while (completedMonths > 0 && lmpAnniversary(completedMonths) > todayDayNumber) {
+                completedMonths--
+            }
+            val monthAnniversaryDay = lmpAnniversary(completedMonths)
+            val dayInMonth = (todayDayNumber - monthAnniversaryDay).toInt().coerceAtLeast(0)
+            val monthText = when {
+                completedMonths == 0 && dayInMonth > 0 -> "${bn(dayInMonth)} দিন"
+                dayInMonth == 0 -> "${bn(completedMonths)} মাস"
+                else -> "${bn(completedMonths)} মাস ${bn(dayInMonth)} দিন"
+            }
+
+            views.setTextViewText(R.id.widget_pregnancy_age, monthText)
             views.setTextViewText(
                 R.id.widget_pregnancy_week,
                 "${bn(completedWeeks)} সপ্তাহ ${bn(dayInWeek)} দিন"

@@ -58,7 +58,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#FF75465F"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <TextView
